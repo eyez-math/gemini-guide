@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>המדריך החזותי ל-Gemini לחינוך | נייד ומחשב</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Heebo', sans-serif; }
+    .gemini-grad {
+      background: linear-gradient(135deg, #1a73e8 0%, #6366f1 55%, #9333ea 100%);
+    }
+    .gemini-text-grad {
+      background: linear-gradient(135deg, #1a73e8 0%, #7c3aed 65%, #db2777 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    /* Spotlight pulse animation for UI screenshot callouts */
+    .pin-pulse {
+      animation: pinPulse 2.2s infinite;
+    }
+    @keyframes pinPulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+      70% { box-shadow: 0 0 0 9px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Realistic Gemini UI Screenshot Surface */
+    .mock-surface {
+      background-color: #f0f4f9;
+    }
+    .dark .mock-surface {
+      background-color: #131314;
+    }
+    .mock-card {
+      background-color: #ffffff;
+    }
+    .dark .mock-card {
+      background-color: #1e1f20;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-[#0e1015] dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col pb-20 lg:pb-0">
+
+  <!-- ========================================================= -->
+  <!-- TOP APP BAR -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#141720]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button id="openDrawerBtn" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="תפריט">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button onclick="goToView('home')" class="flex items-center gap-2.5 text-right group">
+          <div class="w-9 h-9 rounded-xl gemini-grad flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-base leading-tight">Gemini לחינוך</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">מדריך חזותי למורים • ללא עומס</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Quick Search Trigger -->
+      <div class="hidden md:flex items-center flex-1 max-w-md relative">
+        <svg class="w-4 h-4 text-slate-400 absolute right-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="searchInputDesktop" type="text" placeholder="חיפוש מהיר (סקילים, מתוזמנות, קאנבס, פרטיות)..." class="w-full pr-10 pl-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition" />
+        <!-- Instant Search Dropdown -->
+        <div id="searchDropdownDesktop" class="hidden absolute top-12 inset-x-0 bg-white dark:bg-[#1a1d26] border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="mobileSearchBtn" class="md:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="חיפוש">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 text-xs font-bold">
+          <span>🏆</span>
+          <span id="headerProgress">0/10</span>
+        </div>
+        <button id="themeBtn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition" title="מצב כהה/בהיר">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search Drawer -->
+    <div id="mobileSearchWrap" class="hidden md:hidden px-4 pb-3 pt-1 border-t border-slate-100 dark:border-slate-800 relative">
+      <input id="searchInputMobile" type="text" placeholder="חפש כפתור או נושא (למשל: מתוזמנות, סקילים)..." class="w-full px-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-blue-500" />
+      <div id="searchDropdownMobile" class="hidden mt-2 bg-white dark:bg-[#1a1d26] border border-slate-200 dark:border-slate-700 rounded-2xl shadow-lg max-h-64 overflow-y-auto"></div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="drawerOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- ========================================================= -->
+  <!-- APP BODY: SIDEBAR + FOCUSED SINGLE-SCREEN STAGE -->
+  <!-- ========================================================= -->
+  <div class="max-w-7xl mx-auto w-full flex flex-1">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebarDrawer" class="fixed lg:sticky top-0 lg:top-16 right-0 z-50 lg:z-20 h-screen lg:h-[calc(100vh-4rem)] w-72 bg-white dark:bg-[#141720] border-l border-slate-200 dark:border-slate-800 transform translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between lg:hidden">
+        <span class="font-extrabold">פרקי המדריך</span>
+        <button id="closeDrawerBtn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex justify-between text-xs font-bold mb-1.5">
+          <span class="text-slate-500 dark:text-slate-400">התקדמות אישית</span>
+          <span id="sidebarProgressText" class="text-blue-600 dark:text-blue-400">0%</span>
+        </div>
+        <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="sidebarProgressBar" class="h-full gemini-grad rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Nav Items -->
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-2.5 space-y-1 text-sm"></nav>
+    </aside>
+
+    <!-- Main Focused View Container (NO ENDLESS SCROLLING!) -->
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 max-w-4xl mx-auto w-full">
+      <div id="stage" class="fade-in"></div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#141720]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around text-[11px] font-bold">
+    <button onclick="goToView('home')" data-bnav="home" class="bnav-btn flex flex-col items-center gap-0.5 py-1 px-2 text-slate-500 dark:text-slate-400">
+      <span class="text-lg">🏠</span><span>בית</span>
+    </button>
+    <button onclick="goToView('tour')" data-bnav="tour" class="bnav-btn flex flex-col items-center gap-0.5 py-1 px-2 text-slate-500 dark:text-slate-400">
+      <span class="text-lg">📸</span><span>סיור מסך</span>
+    </button>
+    <button onclick="goToView('skills')" data-bnav="skills" class="bnav-btn flex flex-col items-center gap-0.5 py-1 px-2 text-slate-500 dark:text-slate-400">
+      <span class="text-lg">🧩</span><span>סקילים</span>
+    </button>
+    <button onclick="goToView('scheduled')" data-bnav="scheduled" class="bnav-btn flex flex-col items-center gap-0.5 py-1 px-2 text-slate-500 dark:text-slate-400">
+      <span class="text-lg">⏰</span><span>מתוזמנות</span>
+    </button>
+    <button onclick="goToView('prompts')" data-bnav="prompts" class="bnav-btn flex flex-col items-center gap-0.5 py-1 px-2 text-slate-500 dark:text-slate-400">
+      <span class="text-lg">🧰</span><span>פרומפטים</span>
+    </button>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-xl text-sm font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script>
+    // =========================================================
+    // MODULES METADATA (10 FOCUSED CHAPTERS + HOME)
+    // =========================================================
+    const modules = [
+      { id: 'start', num: 1, icon: '🚀', title: 'התחלה מאפס ופרטיות', short: 'איך נכנסים במחשב ובנייד + מגן הפרטיות בחינוך', keywords: 'התחלה כניסה מייל חינוכי פרטיות הגנה נייד מחשב' },
+      { id: 'tour', num: 2, icon: '📸', title: 'סיור מסך חי (צילומי מסך)', short: 'היכן נמצא כל כפתור על המסך — במחשב ובנייד', keywords: 'צילום מסך כפתורים ממשק מודל פלוס כלים צאט זמני לייב' },
+      { id: 'chat', num: 3, icon: '💬', title: 'שיחה, צ\'אט זמני וכפתורים', short: 'איך עובדת שיחה, מתי משתמשים בצ\'אט זמני וייצוא ל-Docs', keywords: 'שיחה צאט זמני העתקה ייצוא דוקס בדיקה כפולה הקראה' },
+      { id: 'guided', num: 4, icon: '🎓', title: 'למידה מודרכת ומותאמת', short: 'Guided Learning (סוקרטי) והוראה דיפרנציאלית בכיתה', keywords: 'למידה מודרכת מותאמת אישית סוקרטי דיפרנציאלית תלמידים' },
+      { id: 'canvas', num: 5, icon: '🎨', title: 'קאנבס (Canvas) לעומק', short: 'עריכת מסמכים בזמן אמת ובניית משחקים לכיתה בלי קוד', keywords: 'קאנבס canvas מסמכים משחקים קוד תצוגה מקדימה ייצוא' },
+      { id: 'skills', num: 6, icon: '🧩', title: 'סקילים (Skills), ג\'מים ומחברות', short: 'עוזרים אישיים עם / , מעבר מג\'מים לסקילים ומחברת Classroom', keywords: 'סקילים skills גמים gems מחברת notebook classroom' },
+      { id: 'scheduled', num: 7, icon: '⏰', title: 'משימות מתוזמנות (Scheduled)', short: 'אוטומציה למורים: דוחות, תזכורות והכנות שבועיות אוטומטיות', keywords: 'משימות מתוזמנות אוטומציה scheduled actions יומי שבועי' },
+      { id: 'personalization', num: 8, icon: '🧠', title: 'התאמה אישית, זיכרון והגדרות', short: 'הקשר אישי משיחות קודמות, מידע שמור וחיבורי Workspace', keywords: 'התאמה אישית הגדרות זיכרון מידע שמור הקשר אישי דרייב יוטיוב' },
+      { id: 'advanced', num: 9, icon: '🔬', title: 'מחקר מעמיק, Live ו-Classroom', short: 'Deep Research, שיחה קולית עם מצלמה ושילוב בכלי גוגל', keywords: 'מחקר מעמיק deep research live קולי מצלמה classroom docs forms' },
+      { id: 'prompts', num: 10, icon: '🧰', title: 'ארגז פרומפטים למורה', short: 'נוסחת הפרומפט המנצח + תבניות מוכנות להעתקה בקליק', keywords: 'פרומפטים הנחיות מערך שיעור מבחן מחוון הורים משחק' }
+    ];
+
+    // State
+    let currentView = 'home';
+    let completed = [];
+    try { completed = JSON.parse(localStorage.getItem('gem_edu_v2_done') || '[]'); } catch(e) {}
+
+    // Tour Interactive State
+    let tourDevice = 'desktop';
+    let activePin = 'tools';
+    let canvasMockMode = 'doc';
+    let activePromptCat = 'all';
+
+    // =========================================================
+    // TOUR HOTSPOTS DATA
+    // =========================================================
+    const tourPins = {
+      newchat: { num: 1, title: '➕ שיחה חדשה & 👻 צ\'אט זמני', desc: 'פותח שיחה נקייה ללא זיכרון קודם. לידו נמצא סמל "צ\'אט זמני" (בועת דיבור מקווקוות) — לשיחות פרטיות שלא נשמרות בהיסטוריה ולא משפיעות על ההתאמה האישית.', tip: 'עוברים מכיתה ז\' לכיתה ט\'? פתחו שיחה חדשה כדי לא לערבב הקשרים!' },
+      customize: { num: 2, title: '🧩 התאמה אישית (סקילים וחיבורים)', desc: 'המרכז שבו מנהלים את ה-Skills (סקילים / ג\'מים), מחברים אפליקציות כמו Google Drive, YouTube ו-Classroom, ומגלים סקילים מוכנים.', tip: 'צרו סקיל אחד לבדיקת חיבורים לפי המחוון שלכם והזמינו אותו בכל שיחה עם המקש /.' },
+      scheduled: { num: 3, title: '⏰ משימות מתוזמנות (Scheduled)', desc: 'כאן מגדירים ל-Gemini משימות שרצות לבד ברקע — יומיות, שבועיות או לפי אירוע — ושולחות לכם התראה מוכנה.', tip: 'תזמנו משימה לכל יום ראשון ב-07:30 שתסכם את הלו"ז והמיילים הדחופים לשבוע הקרוב.' },
+      model: { num: 4, title: '🧠 בורר המודלים (Fast / Pro)', desc: 'מאפשר לבחור בין מודל מהיר (Fast/Flash) לתשובות וסיכומים בשנייה, לבין מודל חשיבה מעמיקה (Pro/Thinking) לבניית מערכי שיעור מורכבים, מבחנים וניתוח קבצים.', tip: 'למשימות פדגוגיות מורכבות — בחרו תמיד במודל Pro/Thinking.' },
+      plus: { num: 5, title: '➕ העלאת קבצים, Drive ומצלמה', desc: 'מצרף PDF, מסמכי Word, אקסל, תמונות או קבצים ישירות מ-Google Drive. בנייד כפתור זה פותח ישירות את המצלמה לצילום דפי עבודה!', tip: 'בנייד: צלמו דף עבודה ישן ובקשו מ-Gemini להקליד ולשדרג אותו תוך 10 שניות.' },
+      tools: { num: 6, title: '🛠️ תפריט כלים (Canvas / למידה מודרכת / מחקר)', desc: 'הכפתור הכי חשוב למורים! פותח תפריט לבחירת Canvas (מסמכים ומשחקים), Guided Learning (למידה מודרכת), Deep Research (מחקר מעמיק) ויצירת תמונות.', tip: 'לחצו על הכלי לפני שליחת ההודעה — תראו תגית כחולה שמאשרת שהכלי פועל.' },
+      live: { num: 7, title: '🎙️ מיקרופון ו-Gemini Live', desc: 'המיקרופון ממיר דיבור לטקסט. כפתור הגלים (Live) פותח שיחה קולית חיה וטבעית (ובנייד גם עם שיתוף מצלמה ומסך!).', tip: 'תכננו את השיעור של מחר בשיחה קולית בנסיעה הביתה — התמלול נשמר אוטומטית.' },
+      settings: { num: 8, title: '⚙️ הגדרות והקשר אישי', desc: 'במחשב מופיע למטה בתפריט הצד; בנייד בלחיצה על תמונת הפרופיל. כאן מגדירים "מידע שמור", זיכרון שיחות קודמות ומצב כהה.', tip: 'הכניסו פעם אחת ב"מידע שמור" את המקצוע והכיתות שלכם — זה יחסוך לכם הסברים בכל שיחה.' }
+    };
+
+    // =========================================================
+    // PROMPTS DATA
+    // =========================================================
+    const promptsList = [
+      { cat: 'lesson', tag: 'תכנון שיעורים', tool: '🛠️ Canvas + Pro', title: 'מערך שיעור מלא בן 45 דקות', text: 'פעל כמורה מנוסה ל[מקצוע]. בנה מערך שיעור בן 45 דקות לכיתה [כיתה] בנושא [נושא]. כלול: פתיחה מסקרנת (5 דק\'), הקניה (10 דק\'), פעילות חקר בזוגות (20 דק\') וכרטיס יציאה (10 דק\'). הצג בטבלה מסודרת.' },
+      { cat: 'eval', tag: 'מבחנים ומחוונים', tool: '🛠️ Canvas', title: 'בוחן + מחוון ניקוד מפורט', text: 'צור בוחן לכיתה [כיתה] בנושא [נושא]: 4 שאלות רב-ברירה, 2 שאלות חשיבה ויישום, ושאלת בונוס. צרף מפתח תשובות ומחוון הערכה בטבלה (100 נקודות).' },
+      { cat: 'diff', tag: 'התאמות והכלה', tool: '➕ העלאת טקסט', title: 'הנגשת טקסט ל-3 רמות קושי', text: 'עבד את הטקסט המצורף ל-3 גרסאות: 1) לתלמידים מתקשים (משפטים קצרים + מילון מושגים), 2) רמת הכיתה, 3) העמקה למצטיינים עם שאלת חקר.' },
+      { cat: 'canvas', tag: 'קאנבס ומשחקים', tool: '🛠️ חובה להפעיל Canvas', title: 'משחק טריוויה אינטראקטיבי לכיתה', text: 'בנה יישומון HTML אינטראקטיבי בעברית (RTL) לכיתה [כיתה] בנושא [נושא] עם 8 שאלות טריוויה, משוב מיידי, מד ניקוד, וכפתור התחל מחדש. עיצוב מותאם למקרן ולנייד.' },
+      { cat: 'scheduled', tag: 'משימה מתוזמנת', tool: '⏰ Scheduled Actions', title: 'תקציר שבועי למורה בכל יום ראשון', text: 'בכל יום ראשון בשעה 07:30 בבוקר, סרוק את היומן והמיילים שלי לשבוע הקרוב, הצג לי רשימת משימות דחופות לפי סדר עדיפות והצע 2 פתיחות יצירתיות לשיעורי השבוע.' },
+      { cat: 'skills', tag: 'יצירת סקיל (Skill)', tool: '🧩 Customize -> Skills', title: 'הנחיה לסקיל "עוזר הוראה אישי"', text: 'אתה עוזר הוראה ל[מקצוע] בכיתות [כיתות]. בכל בקשה ענה בעברית תקנית, שלב מטרות הוראה של משרד החינוך, תן דוגמאות מחיי התלמידים והצע התאמה אחת לתלמידים מתקשים.' },
+      { cat: 'parents', tag: 'תקשורת והורים', tool: '📤 ייצוא ל-Gmail', title: 'מייל רגיש ומקדם להורים', text: 'נסח מייל אמפתי ומקצועי להורי תלמיד בכיתה [כיתה]. ציין חוזקה בולטת שלו ([חוזקה]), שתף בעדינות בירידה בהגשת מטלות והזמן לשיחה משותפת ומקדמת.' },
+      { cat: 'guided', tag: 'למידה מודרכת', tool: '🎓 Guided Learning', title: 'חונך סוקרטי לתרגול עצמי', text: 'פעל כחונך סוקרטי לתלמיד בכיתה [כיתה] בנושא [נושא]. לעולם אל תיתן תשובה סופית ישירות — שאל שאלת הכוונה אחת בכל פעם ותן רמז קטן רק אם התלמיד טועה.' }
+    ];
+
+    // =========================================================
+    // RENDER CHAPTER VIEWS (CLEAN, AIRY, SCREENSHOT-FIRST)
+    // =========================================================
+    function getChapterHTML(id) {
+      switch(id) {
+        case 'home': return renderHome();
+        case 'start': return renderStart();
+        case 'tour': return renderTour();
+        case 'chat': return renderChat();
+        case 'guided': return renderGuided();
+        case 'canvas': return renderCanvas();
+        case 'skills': return renderSkills();
+        case 'scheduled': return renderScheduled();
+        case 'personalization': return renderPersonalization();
+        case 'advanced': return renderAdvanced();
+        case 'prompts': return renderPromptsView();
+        default: return renderHome();
+      }
+    }
+
+    function chapterHeader(mod) {
+      const isDone = completed.includes(mod.id);
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <button onclick="goToView('home')" class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm" title="חזרה לדף הבית">→</button>
+            <div class="w-11 h-11 rounded-2xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-2xl">${mod.icon}</div>
+            <div>
+              <div class="text-xs font-bold text-blue-600 dark:text-blue-400">פרק ${mod.num} מתוך 10</div>
+              <h1 class="text-xl sm:text-2xl font-black leading-tight">${mod.title}</h1>
+            </div>
+          </div>
+          <button onclick="toggleDone('${mod.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${isDone ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50'}">
+            ${isDone ? '✅ פרק הושלם' : '✓ סמן כנלמד'}
+          </button>
+        </div>
+      `;
+    }
+
+    function chapterFooter(modId) {
+      const idx = modules.findIndex(m => m.id === modId);
+      const prev = idx > 0 ? modules[idx - 1] : null;
+      const next = idx < modules.length - 1 ? modules[idx + 1] : null;
+      return `
+        <div class="mt-8 pt-5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          ${prev ? `
+            <button onclick="goToView('${prev.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-400 text-xs sm:text-sm font-bold transition">
+              <span>→</span>
+              <span class="hidden sm:inline">${prev.title}</span>
+              <span class="sm:hidden">הקודם</span>
+            </button>` : `<button onclick="goToView('home')" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold">🏠 דף הבית</button>`}
+
+          ${next ? `
+            <button onclick="markAndNext('${modId}', '${next.id}')" class="flex items-center gap-2 px-5 py-2.5 rounded-2xl gemini-grad text-white text-xs sm:text-sm font-bold shadow-md hover:opacity-95 transition">
+              <span>הבא: ${next.title}</span>
+              <span>←</span>
+            </button>` : `
+            <button onclick="goToView('home')" class="px-5 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md">
+              🎉 סיימת! חזרה לבית
+            </button>`}
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 0. HOME DASHBOARD (ZERO CLUTTER)
+    // =========================================================
+    function renderHome() {
+      const doneCount = completed.length;
+      return `
+        <div class="space-y-6">
+          <!-- Compact Hero -->
+          <div class="rounded-3xl gemini-grad text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-3">
+                <span>✨</span> מעודכן ל-Gemini לחינוך (כולל סקילים ומשימות מתוזמנות)
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-black mb-2">בחרו נושא אחד ולמדו אותו ב-2 דקות</h1>
+              <p class="text-blue-50 text-sm sm:text-base mb-5">
+                בלי גלילה אינסופית ובלי עומס: כל פרק נפתח במסך נקי משלו, עם <strong>צילומי מסך אינטראקטיביים</strong> שמראים בדיוק איפה כל כפתור נמצא.
+              </p>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="goToView('tour')" class="px-4 py-2.5 rounded-xl bg-white text-blue-700 font-extrabold text-sm shadow-sm hover:bg-blue-50 transition">
+                  📸 התחל בסיור צילומי המסך
+                </button>
+                <button onclick="goToView('start')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition">
+                  🚀 אני חדש לגמרי — מאיפה מתחילים?
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modules Clean Grid -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-extrabold text-lg">כל פרקי המדריך (${doneCount}/10 הושלמו)</h2>
+              <span class="text-xs text-slate-500">לחצו על כרטיסייה לפתיחה</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              ${modules.map(m => {
+                const isDone = completed.includes(m.id);
+                return `
+                  <button onclick="goToView('${m.id}')" class="text-right p-4 rounded-2xl bg-white dark:bg-[#181b23] border ${isDone ? 'border-emerald-300 dark:border-emerald-800' : 'border-slate-200 dark:border-slate-800'} hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md transition flex items-start gap-3.5 group">
+                    <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 group-hover:bg-blue-50 dark:group-hover:bg-blue-900/40 flex items-center justify-center text-xl shrink-0 transition">${m.icon}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2 mb-0.5">
+                        <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400">פרק ${m.num}</span>
+                        ${isDone ? '<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">✅ נלמד</span>' : '<span class="text-xs text-slate-400 group-hover:text-blue-500">←</span>'}
+                      </div>
+                      <div class="font-extrabold text-sm sm:text-base mb-1 truncate">${m.title}</div>
+                      <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${m.short}</p>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 1. START & PRIVACY
+    // =========================================================
+    function renderStart() {
+      const mod = modules[0];
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-5">
+          <!-- Visual Login Screenshot -->
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-700 mock-surface p-4 sm:p-5">
+            <div class="text-xs font-bold text-slate-500 mb-3 flex items-center justify-between">
+              <span>📸 צילום מסך: איך מוודאים שנכנסתם לחשבון החינוך המוגן</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">מוגן בחינוך 🛡️</span>
+            </div>
+            <div class="mock-card rounded-2xl border border-slate-200 dark:border-slate-700 p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+              <div class="flex items-center gap-3">
+                <span class="text-xl font-extrabold gemini-text-grad">Gemini</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">Workspace for Education</span>
+              </div>
+              <div class="relative flex items-center gap-3">
+                <div class="text-left">
+                  <div class="text-xs font-bold">dana@school.edu.il</div>
+                  <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">🛡️ המידע מוגן — לא מאמן את ה-AI</div>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-black flex items-center justify-center ring-4 ring-emerald-200 dark:ring-emerald-900">ד</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <h3 class="font-extrabold text-base mb-2.5 flex items-center gap-2"><span>💻</span> כניסה במחשב (2 שניות)</h3>
+              <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-decimal list-inside">
+                <li>היכנסו לכתובת <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">gemini.google.com</code>.</li>
+                <li>לחצו על עיגול הפרופיל למעלה וודאו שבחרתם את <strong>המייל הבית-ספרי</strong> (ולא ג'ימייל פרטי).</li>
+              </ol>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <h3 class="font-extrabold text-base mb-2.5 flex items-center gap-2"><span>📱</span> כניסה בנייד (אפליקציה)</h3>
+              <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-decimal list-inside">
+                <li>הורידו את אפליקציית <strong>Google Gemini</strong> מחנות האפליקציות.</li>
+                <li>התחברו עם חשבון החינוך (אפשר להחזיק באפליקציה גם חשבון פרטי וגם חינוכי ולהחליף ביניהם בקליק).</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+            <h3 class="font-extrabold text-emerald-900 dark:text-emerald-300 mb-2">🛡️ 3 כללי הזהב של פרטיות בחינוך</h3>
+            <ul class="text-sm text-emerald-900/90 dark:text-emerald-100/80 space-y-1.5 list-disc list-inside">
+              <li><strong>הגנת ארגון:</strong> בחשבון חינוך השיחות שלכם <u>לא נבדקות ע"י אנושיים</u> ו<u>לא משמשות לאימון המודל</u>.</li>
+              <li><strong>אנונימיות תלמידים:</strong> גם כשהמערכת מוגנת — אל תזינו שמות מלאים או מספרי ת"ז של תלמידים. כתבו "תלמיד א'".</li>
+              <li><strong>שיקול דעת מקצועי:</strong> Gemini הוא עוזר מעולה, אך המורה תמיד עובר ומאשר לפני חלוקה בכיתה.</li>
+            </ul>
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // 2. INTERACTIVE SCREENSHOT TOUR (DESKTOP & MOBILE)
+    // =========================================================
+    function renderTour() {
+      const mod = modules[1];
+      const pin = tourPins[activePin];
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-slate-600 dark:text-slate-300"><strong>לחצו על כל מספר כחול</strong> בצילום המסך כדי לראות מה הוא עושה:</p>
+            <div class="flex bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl">
+              <button onclick="setTourDevice('desktop')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${tourDevice === 'desktop' ? 'bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-xs' : 'text-slate-600 dark:text-slate-400'}">💻 מסך מחשב</button>
+              <button onclick="setTourDevice('mobile')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${tourDevice === 'mobile' ? 'bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-xs' : 'text-slate-600 dark:text-slate-400'}">📱 מסך נייד</button>
+            </div>
+          </div>
+
+          <!-- Realistic Interactive Screenshot -->
+          <div class="rounded-3xl border-2 border-slate-200 dark:border-slate-700 mock-surface p-3 sm:p-4 shadow-md">
+            ${tourDevice === 'desktop' ? `
+              <!-- DESKTOP REALISTIC GEMINI UI -->
+              <div class="mock-card rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex h-[340px]">
+                <!-- Gemini Sidebar -->
+                <div class="w-44 sm:w-52 bg-[#f0f4f9] dark:bg-[#1e1f20] border-l border-slate-200 dark:border-slate-700 p-2.5 flex flex-col justify-between text-xs">
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-1">
+                      <button onclick="selectPin('newchat')" class="flex-1 flex items-center justify-between px-2.5 py-2 rounded-full bg-[#dde3ea] dark:bg-slate-700 font-bold hover:ring-2 hover:ring-blue-500 transition ${activePin==='newchat' ? 'ring-2 ring-blue-600' : ''}">
+                        <span>➕ שיחה חדשה</span>
+                        <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-black">1</span>
+                      </button>
+                      <button onclick="selectPin('newchat')" title="צ'אט זמני" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">👻</button>
+                    </div>
+
+                    <button onclick="selectPin('customize')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 font-semibold transition ${activePin==='customize' ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200' : ''}">
+                      <span>🧩 התאמה אישית / סקילים</span>
+                      <span class="w-5 h-5 rounded-full bg-purple-600 text-white text-[10px] flex items-center justify-center font-black">2</span>
+                    </button>
+
+                    <button onclick="selectPin('scheduled')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 font-semibold transition ${activePin==='scheduled' ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200' : ''}">
+                      <span>⏰ משימות מתוזמנות</span>
+                      <span class="w-5 h-5 rounded-full bg-amber-600 text-white text-[10px] flex items-center justify-center font-black">3</span>
+                    </button>
+
+                    <div class="pt-2 px-2 text-[10px] font-bold text-slate-400">אחרונות</div>
+                    <div class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 truncate">מערך שיעור מדעים ח'</div>
+                    <div class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 truncate">בוחן אנגלית מחצית ב'</div>
+                  </div>
+
+                  <button onclick="selectPin('settings')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-700/70 font-semibold transition ${activePin==='settings' ? 'bg-blue-100 dark:bg-blue-900/50' : ''}">
+                    <span>⚙️ הגדרות ועזרה</span>
+                    <span class="w-5 h-5 rounded-full bg-slate-700 text-white text-[10px] flex items-center justify-center font-black">8</span>
+                  </button>
+                </div>
+
+                <!-- Gemini Main Workspace -->
+                <div class="flex-1 flex flex-col justify-between p-4">
+                  <div class="flex items-center justify-between">
+                    <button onclick="selectPin('model')" class="flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-sm transition ${activePin==='model' ? 'ring-2 ring-blue-600 bg-blue-50 dark:bg-blue-950/40' : ''}">
+                      <span>Gemini <span class="text-xs font-normal text-slate-500">Pro ▾</span></span>
+                      <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center font-black">4</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-bold">🛡️ חינוך</span>
+                      <div class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">מ</div>
+                    </div>
+                  </div>
+
+                  <div class="my-auto text-center">
+                    <div class="text-xl font-extrabold gemini-text-grad mb-1">שלום מורה, במה נתחיל היום?</div>
+                    <div class="text-xs text-slate-400">הקלידו בקשה, צרפו קובץ או הפעילו כלי למטה</div>
+                  </div>
+
+                  <!-- Prompt Pill -->
+                  <div class="rounded-3xl border border-slate-300 dark:border-slate-600 bg-[#f0f4f9] dark:bg-[#282a2c] p-3">
+                    <div class="text-xs text-slate-500 mb-3 px-1">שאלו את Gemini... (הקלידו / לבחירת סקיל)</div>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-1.5">
+                        <button onclick="selectPin('plus')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white dark:bg-slate-700 text-xs font-bold shadow-xs hover:ring-2 hover:ring-teal-500 ${activePin==='plus' ? 'ring-2 ring-teal-600' : ''}">
+                          <span>➕</span>
+                          <span class="w-4 h-4 rounded-full bg-teal-600 text-white text-[9px] flex items-center justify-center font-black">5</span>
+                        </button>
+                        <button onclick="selectPin('tools')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-700 text-xs font-bold shadow-xs hover:ring-2 hover:ring-blue-500 ${activePin==='tools' ? 'ring-2 ring-blue-600 pin-pulse' : ''}">
+                          <span>🛠️ כלים</span>
+                          <span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] flex items-center justify-center font-black">6</span>
+                        </button>
+                      </div>
+                      <button onclick="selectPin('live')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-700 text-xs font-bold shadow-xs hover:ring-2 hover:ring-rose-500 ${activePin==='live' ? 'ring-2 ring-rose-600' : ''}">
+                        <span>🎙️ Live</span>
+                        <span class="w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] flex items-center justify-center font-black">7</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ` : `
+              <!-- MOBILE REALISTIC GEMINI UI -->
+              <div class="mx-auto max-w-[300px] rounded-[2.2rem] border-[6px] border-slate-800 mock-card overflow-hidden shadow-xl">
+                <div class="bg-slate-800 text-white text-[10px] py-1 px-5 flex justify-between items-center">
+                  <span>08:15</span><div class="w-14 h-2.5 bg-black rounded-full"></div><span>5G 🔋</span>
+                </div>
+                <div class="p-3.5 h-[330px] flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <button onclick="selectPin('newchat')" class="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                      <span>☰</span><span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] flex items-center justify-center">1</span>
+                    </button>
+                    <button onclick="selectPin('model')" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                      <span>Gemini ▾</span><span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] flex items-center justify-center">4</span>
+                    </button>
+                    <button onclick="selectPin('settings')" class="relative w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
+                      מ<span class="absolute -bottom-1 -left-1 w-4 h-4 rounded-full bg-slate-800 text-white text-[9px] flex items-center justify-center">8</span>
+                    </button>
+                  </div>
+
+                  <div class="my-auto text-center space-y-2.5">
+                    <div class="font-extrabold gemini-text-grad text-base">שלום מורה!</div>
+                    <div class="flex flex-wrap justify-center gap-1.5 text-[11px] font-bold">
+                      <button onclick="selectPin('customize')" class="px-2.5 py-1 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 flex items-center gap-1">
+                        <span>🧩 סקילים</span><span class="w-4 h-4 rounded-full bg-purple-600 text-white text-[9px] flex items-center justify-center">2</span>
+                      </button>
+                      <button onclick="selectPin('scheduled')" class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                        <span>⏰ מתוזמנות</span><span class="w-4 h-4 rounded-full bg-amber-600 text-white text-[9px] flex items-center justify-center">3</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="rounded-2xl bg-[#f0f4f9] dark:bg-[#282a2c] p-2.5 space-y-2">
+                    <div class="text-[11px] text-slate-400">כתבו או צלמו דף עבודה...</div>
+                    <div class="flex items-center justify-between">
+                      <div class="flex gap-1.5">
+                        <button onclick="selectPin('plus')" class="px-2 py-1 rounded-full bg-white dark:bg-slate-700 text-xs font-bold flex items-center gap-1">
+                          <span>➕📷</span><span class="w-4 h-4 rounded-full bg-teal-600 text-white text-[9px] flex items-center justify-center">5</span>
+                        </button>
+                        <button onclick="selectPin('tools')" class="px-2 py-1 rounded-full bg-white dark:bg-slate-700 text-xs font-bold flex items-center gap-1">
+                          <span>🛠️</span><span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] flex items-center justify-center">6</span>
+                        </button>
+                      </div>
+                      <button onclick="selectPin('live')" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center gap-1">
+                        <span>🎙️ Live</span><span class="w-4 h-4 rounded-full bg-white text-rose-700 text-[9px] flex items-center justify-center">7</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <!-- Active Pin Explanation Box -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border-2 border-blue-200 dark:border-blue-800/70 shadow-sm">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-black">כפתור #${pin.num}</span>
+              <h3 class="font-extrabold text-base sm:text-lg">${pin.title}</h3>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">${pin.desc}</p>
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs sm:text-sm">
+              <strong class="text-amber-800 dark:text-amber-300">💡 טיפ למורה:</strong>
+              <span class="text-amber-900 dark:text-amber-100/90">${pin.tip}</span>
+            </div>
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // 3. CHAT, TEMPORARY CHAT & RESPONSE ACTIONS
+    // =========================================================
+    function renderChat() {
+      const mod = modules[2];
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-5">
+          <!-- Screenshot of Response Action Bar -->
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-700 mock-surface p-4 sm:p-5">
+            <div class="text-xs font-bold text-slate-500 mb-3">📸 צילום מסך: הסרגל שמתחת לכל תשובה של Gemini</div>
+            <div class="mock-card rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-blue-600 font-bold text-sm">✨ Gemini</span>
+                <span class="text-xs text-slate-400">תשובה למערך שיעור</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4">הנה 3 פעילויות פתיחה קצרות לשיעור מדעים על אנרגיה מתחדשת לכיתה ח'...</p>
+              <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-bold">
+                <span class="px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">📤 ייצוא ל-Docs / Gmail</span>
+                <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800">📋 העתקה</span>
+                <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800">🎛️ קצר / פשוט יותר</span>
+                <span class="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">🔍 בדיקת עובדות (G)</span>
+                <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800">🔊 הקראה קולית</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <h3 class="font-extrabold text-base mb-2">💬 מה זה "שיחה" (Chat)?</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                בניגוד לחיפוש רגיל בגוגל, שיחה היא <strong>דיאלוג מתמשך</strong>. Gemini זוכר את כל מה שכתבתם למעלה באותה שיחה — לכן אפשר פשוט לכתוב "תקצר את שאלה 3" או "הפוך לטבלה" בלי להסביר מחדש.
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl bg-purple-50 dark:bg-purple-950/25 border border-purple-200 dark:border-purple-800/60">
+              <h3 class="font-extrabold text-base text-purple-900 dark:text-purple-300 mb-2">👻 מה זה "צ'אט זמני" (Temporary Chat)?</h3>
+              <p class="text-sm text-purple-900/90 dark:text-purple-100/80 leading-relaxed">
+                נמצא ליד כפתור "שיחה חדשה". זו שיחה חד-פעמית בסגנון "גלישה בסתר": היא <strong>לא נשמרת בהיסטוריה</strong> ו<strong>לא משפיעה על ההתאמה האישית</strong> שלכם. מעולה לשאלות מהירות שלא קשורות להוראה שלכם!
+              </p>
+            </div>
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // 4. GUIDED & PERSONALIZED LEARNING
+    // =========================================================
+    function renderGuided() {
+      const mod = modules[3];
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-5">
+          <!-- Screenshot of Tools Menu highlighting Guided Learning -->
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-700 mock-surface p-4 sm:p-5">
+            <div class="text-xs font-bold text-slate-500 mb-3">📸 צילום מסך: איפה מפעילים "למידה מודרכת" (בתוך כפתור 🛠️ כלים)</div>
+            <div class="mock-card rounded-2xl border border-slate-200 dark:border-slate-700 p-4 max-w-md mx-auto shadow-md">
+              <div class="space-y-1.5 text-sm">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 border-2 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-200">
+                  <span class="flex items-center gap-2"><span>🎓</span> למידה מודרכת (Guided Learning)</span>
+                  <span class="text-[11px] bg-emerald-600 text-white px-2 py-0.5 rounded-full">כאן לוחצים!</span>
+                </div>
+                <div class="flex items-center gap-2 p-2.5 rounded-xl text-slate-500"><span>🎨</span> Canvas (קאנבס)</div>
+                <div class="flex items-center gap-2 p-2.5 rounded-xl text-slate-500"><span>🔬</span> Deep Research (מחקר מעמיק)</div>
+                <div class="flex items-center gap-2 p-2.5 rounded-xl text-slate-500"><span>🖼️</span> יצירת תמונות / מדיה</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <h3 class="font-extrabold text-base mb-2 text-emerald-700 dark:text-emerald-400">🧭 למה זה גאוני לתלמידים?</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc list-inside">
+                <li><strong>לא נותן תשובות להעתקה:</strong> עובד בשיטה הסוקרטית — שואל שאלות מנחות ונותן רמזים.</li>
+                <li><strong>מפרק לשלבים:</strong> מסביר מושג קטן, בודק הבנה עם שאלה קצרה, ורק אז מתקדם.</li>
+                <li><strong>מותאם לקצב אישי:</strong> אם תלמיד טועה — מסביר בעדינות מזווית אחרת.</li>
+              </ul>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <h3 class="font-extrabold text-base mb-2 text-blue-700 dark:text-blue-400">🧩 הוראה דיפרנציאלית למורה</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc list-inside">
+                <li><strong>3 רמות קריאה:</strong> העלו דף עבודה ובקשו גרסה מונגשת (מנוקדת/קצרה), רגילה ומאתגרת.</li>
+                <li><strong>חיבור לעולם התלמיד:</strong> "הסבר אחוזים דרך דוגמאות מקניות / כדורגל / גיימינג".</li>
+                <li><strong>הנגשת ADHD:</strong> פירוק מטלה לצ'קליסט קצר עם זמנים.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // 5. CANVAS (INTERACTIVE SPLIT-SCREEN SCREENSHOT)
+    // =========================================================
+    function renderCanvas() {
+      const mod = modules[4];
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Canvas</strong> פותח מסך עבודה מפוצל לצד השיחה. החליפו מצב כדי לראות את שני השימושים:</p>
+            <div class="flex bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl">
+              <button onclick="setCanvasMode('doc')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${canvasMockMode==='doc' ? 'bg-white dark:bg-slate-700 text-purple-700 dark:text-purple-300 shadow-xs' : 'text-slate-500'}">📝 עריכת מסמך</button>
+              <button onclick="setCanvasMode('app')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${canvasMockMode==='app' ? 'bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-slate-500'}">🕹️ בניית משחק/יישומון</button>
+            </div>
+          </div>
+
+          <!-- Realistic Split-Screen Canvas Screenshot -->
+          <div class="rounded-3xl border-2 border-purple-200 dark:border-purple-800/70 mock-surface p-3 sm:p-4 shadow-md">
+            <div class="mock-card rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden grid md:grid-cols-12 min-h-[250px]">
+              <!-- Right side: Chat -->
+              <div class="md:col-span-4 border-b md:border-b-0 md:border-l border-slate-200 dark:border-slate-700 p-3 bg-slate-50/70 dark:bg-[#191a1c] flex flex-col justify-between text-xs">
+                <div class="space-y-2">
+                  <div class="p-2 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-900 dark:text-blue-200 font-medium">
+                    ${canvasMockMode==='doc' ? 'בנה מערך שיעור לכיתה ז\' על מחזור המים' : 'בנה משחק כרטיסיות טריוויה על מחזור המים עם ניקוד'}
+                  </div>
+                  <div class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                    ✨ פתחתי עבורך ב-Canvas! אפשר לערוך ישירות או לבקש שינויים.
+                  </div>
+                </div>
+                <div class="mt-3 px-2.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-400">
+                  "תקצר את שלב הפתיחה..."
+                </div>
+              </div>
+
+              <!-- Left side: Live Canvas Editor / Preview -->
+              <div class="md:col-span-8 p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5 mb-3">
+                  <span class="font-extrabold text-xs sm:text-sm">${canvasMockMode==='doc' ? '📄 מערך שיעור: מחזור המים' : '🕹️ תצוגה מקדימה: חידון מחזור המים'}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">${canvasMockMode==='doc' ? '📤 Export to Docs' : '🔗 שתף לתלמידים'}</span>
+                  </div>
+                </div>
+
+                ${canvasMockMode==='doc' ? `
+                  <div class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                    <div class="font-bold">1. פתיחה מסקרנת (5 דקות)</div>
+                    <p class="p-2 rounded-lg bg-purple-50 dark:bg-purple-900/30 border border-purple-300 dark:border-purple-700">
+                      <span class="text-[10px] font-bold text-purple-700 dark:text-purple-300 block mb-0.5">✨ טקסט מסומן לעריכה נקודתית:</span>
+                      מציגים לתלמידים כוס מים ושואלים: "האם המים האלו היו פעם בענן מעל הדינוזאורים?"
+                    </p>
+                    <div class="flex gap-1.5 pt-1 text-[11px] font-bold text-slate-500">
+                      <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">✂️ קצר</span>
+                      <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">🎨 שנה טון</span>
+                      <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">💡 הצע שיפורים</span>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-center space-y-2.5">
+                    <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">שאלה 1 מתוך 8 • ניקוד: 100 ⭐</div>
+                    <div class="font-extrabold text-sm">כיצד נקרא התהליך שבו אדי מים הופכים לעננים?</div>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                      <div class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">אידוי</div>
+                      <div class="p-2 rounded-xl bg-emerald-500 text-white">התעבות ✓</div>
+                    </div>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300">
+            <strong>איך מפעילים?</strong> לוחצים על <strong>🛠️ כלים ← Canvas</strong> לפני השליחה. בסיום העריכה לוחצים על <strong>Export to Docs</strong> (למסמכים) או על כפתור השיתוף (למשחקים).
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // 6. SKILLS, GEMS & GEMINI NOTEBOOK
+    // =========================================================
+    function renderSkills() {
+      const mod = modules[5];
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-5">
+          <!-- Realistic Customize -> Skills Screenshot -->
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-700 mock-surface p-4 sm:p-5">
+            <div class="text-xs font-bold text-slate-500 mb-3">📸 צילום מסך: מסך "התאמה אישית" ← לשונית סקילים (Skills)</div>
+            <div class="mock-card rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                <div class="flex gap-2 text-xs font-bold">
+                  <span class="px-3 py-1 rounded-full bg-purple-600 text-white">🧩 סקילים (Skills)</span>
+                  <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">🔌 חיבורים</span>
+                  <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">✨ גלו עוד</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold">+ צור סקיל</span>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-950/20">
+                  <div class="font-extrabold text-purple-800 dark:text-purple-300">📝 /בודק-חיבורים</div>
+                  <div class="text-slate-500 mt-0.5">כולל קובץ מחוון כתיבה של בית הספר • נותן משוב מעצים</div>
+                </div>
+                <div class="p-3 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/20">
+                  <div class="font-extrabold text-blue-800 dark:text-blue-300">🔬 /מתכנן-מדעים</div>
+                  <div class="text-slate-500 mt-0.5">כולל תוכנית לימודים ח' • בונה מערכים עם ניסויים</div>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs flex items-center gap-2">
+                <span class="font-bold text-blue-600">איך מפעילים בשיחה?</span>
+                <span>פשוט מקלידים <code class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 font-bold">/</code> בשורת ההנחיה ובוחרים את הסקיל (או נותנים ל-Gemini לבחור אותו אוטומטית!).</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <h3 class="font-extrabold text-base mb-2">🧩 מה ההבדל בין סקילים (Skills) לג'מים (Gems)?</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <strong>סקילים הם הדור החדש והמשודרג של ה-Gems!</strong> בשניהם שומרים הנחיות קבועות + קבצי ידע (כמו תוכנית לימודים ומחוונים). היתרון בסקילים הוא שאפשר לקרוא להם מכל שיחה עם <code class="px-1 bg-slate-100 dark:bg-slate-800 rounded">/</code> ואפילו לשתף אותם עם צוות המורים כקובץ Drive. <span class="text-xs text-slate-500">(בחשבונות חינוך מסוימים תראו עדיין את השם Gems בתפריט ההגדרות — העיקרון זהה).</span>
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60">
+              <h3 class="font-extrabold text-base text-amber-900 dark:text-amber-300 mb-2">📓 ומתי משתמשים ב-Gemini Notebook?</h3>
+              <p class="text-sm text-amber-900/90 dark:text-amber-100/80 leading-relaxed">
+                כשרוצים לתת לתלמידים ללמוד <strong>אך ורק מתוך המקורות שהמורה העלה</strong> (מצגות, סיכומים, PDF) בתוך Google Classroom — בלי המצאות מהרשת, כולל הפקת פודקאסט קולי (Audio Overview) ודוח תובנות למורה!
+              </p>
+            </div>
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // 7. SCHEDULED ACTIONS (משימות מתוזמנות)
+    // =========================================================
+    function renderScheduled() {
+      const mod = modules[6];
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-5">
+          <!-- Realistic Scheduled Actions Screenshot -->
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-700 mock-surface p-4 sm:p-5">
+            <div class="text-xs font-bold text-slate-500 mb-3">📸 צילום מסך: מסך "משימות מתוזמנות" (Scheduled) בתפריט הצד</div>
+            <div class="mock-card rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                <span class="font-extrabold text-sm">⏰ משימות מתוזמנות פעילות</span>
+                <span class="px-3 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold">+ משימה חדשה</span>
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-extrabold text-sm">📅 סיכום בוקר שבועי למורה</div>
+                    <div class="text-slate-500">כל יום ראשון ב-07:30 • סורק יומן ומיילים ומכין סדר עדיפויות</div>
+                  </div>
+                  <div class="w-10 h-5 rounded-full bg-blue-600 relative shrink-0"><div class="w-4 h-4 rounded-full bg-white absolute top-0.5 left-0.5"></div></div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-extrabold text-sm">💡 רעיונות לפתיחת שיעור אקטואלית</div>
+                    <div class="text-slate-500">כל יום חמישי ב-18:00 • 3 ידיעות מדעיות מהשבוע מותאמות לכיתה ח'</div>
+                  </div>
+                  <div class="w-10 h-5 rounded-full bg-blue-600 relative shrink-0"><div class="w-4 h-4 rounded-full bg-white absolute top-0.5 left-0.5"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <h3 class="font-extrabold text-base mb-2">⚙️ איך יוצרים משימה מתוזמנת?</h3>
+              <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-decimal list-inside">
+                <li><strong>בדרך הקלה (בשיחה):</strong> פשוט כותבים ל-Gemini: "בכל יום חמישי ב-19:00 שלח לי 3 שאלות חזרה..." — והוא יוצר את התזמון לבד!</li>
+                <li><strong>ידנית:</strong> נכנסים בתפריט הצד ל-<strong>⏰ משימות מתוזמנות</strong>, לוחצים "צור", כותבים הנחיה ובוחרים תדירות (יומי / שבועי / חודשי / לפי מייל נכנס).</li>
+              </ol>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <h3 class="font-extrabold text-base mb-2">🔔 מה קורה כשהמשימה רצה?</h3>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc list-inside">
+                <li>המשימה רצה לבד ברקע ושולחת לכם <strong>התראה לנייד</strong> ותוצאה מוכנה בשיחה.</li>
+                <li>זו לא סתם תזכורת — אפשר מיד <strong>להמשיך להתכתב איתה</strong> ("תערוך את סעיף 2").</li>
+                <li>אפשר להשהות, לערוך או לכבות כל משימה בקליק בכל רגע.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // 8. PERSONALIZATION, MEMORY & SETTINGS
+    // =========================================================
+    function renderPersonalization() {
+      const mod = modules[7];
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-5">
+          <!-- Realistic Settings & Personalization Screenshot -->
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-700 mock-surface p-4 sm:p-5">
+            <div class="text-xs font-bold text-slate-500 mb-3">📸 צילום מסך: מסך הגדרות ← התאמה אישית והקשר אישי</div>
+            <div class="mock-card rounded-2xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-2.5 text-xs sm:text-sm">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800">
+                <div>
+                  <div class="font-extrabold text-blue-900 dark:text-blue-200">🧠 למידה משיחות קודמות (Personal Context)</div>
+                  <div class="text-xs text-slate-500">Gemini זוכר העדפות וסגנון הוראה משיחות קודמות שלך</div>
+                </div>
+                <div class="w-10 h-5 rounded-full bg-blue-600 relative shrink-0"><div class="w-4 h-4 rounded-full bg-white absolute top-0.5 left-0.5"></div></div>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <div>
+                  <div class="font-extrabold">📌 מידע שמור / הנחיות קבועות (Saved Info)</div>
+                  <div class="text-xs text-slate-500">"אני מורה להיסטוריה בתיכון. תמיד שלב מקורות ראשוניים..."</div>
+                </div>
+                <span class="text-blue-600 font-bold text-xs">ערוך ←</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <div>
+                  <div class="font-extrabold">🔌 אפליקציות מחוברות (Drive, Gmail, YouTube)</div>
+                  <div class="text-xs text-slate-500">מאפשר לשלוף קבצים מהדרייב וסרטונים מיוטיוב ישירות בשיחה</div>
+                </div>
+                <span class="text-emerald-600 font-bold text-xs">מחובר ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">איפה מוצאים את ההגדרות?</h3>
+            <p><strong>במחשב:</strong> בתחתית תפריט הצד (<strong>⚙️ הגדרות ועזרה</strong>). <strong>בנייד:</strong> לוחצים על עיגול הפרופיל בפינה העליונה ← <strong>הגדרות</strong>.</p>
+            <div class="grid sm:grid-cols-2 gap-3 pt-1 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <strong>🕒 פעילות והיסטוריה:</strong> כאן בוחרים לכמה זמן לשמור שיחות ומוחקים היסטוריה בקליק.
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <strong>🔗 קישורים ציבוריים:</strong> ניהול וביטול של כל שיחה או משחק ששיתפתם עם תלמידים/קולגות.
+              </div>
+            </div>
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // 9. DEEP RESEARCH, LIVE & GOOGLE CLASSROOM
+    // =========================================================
+    function renderAdvanced() {
+      const mod = modules[8];
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <div class="text-xl mb-2">🔬</div>
+              <h3 class="font-extrabold text-base mb-1.5">מחקר מעמיק (Deep Research)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                נמצא ב-<strong>🛠️ כלים</strong>. סורק עשרות אתרים ומאמרים במשך כ-3 דקות ומייצר דוח מסודר עם <strong>קישורים למקורות</strong> וייצוא ישיר ל-Docs. מעולה להכנת יחידת הוראה חדשה!
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+              <div class="text-xl mb-2">🎙️</div>
+              <h3 class="font-extrabold text-base mb-1.5">Gemini Live (שיחה חיה ומצלמה)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                שיחה קולית טבעית בזמן אמת (ניתן לקטוע באמצע המשפט). בנייד אפשר לפתוח <strong>מצלמה חיה</strong>, לכוון לדגם מדעי או עמוד מספר ולשאול שאלות בקול.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800">
+            <h3 class="font-extrabold text-base mb-3">🏫 Gemini משולב בתוך כלי Google Workspace לבית הספר:</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30"><strong class="block text-emerald-700 dark:text-emerald-400">📗 Classroom</strong>לשונית Gemini לתכנון שיעורים + מחברות תלמידים</div>
+              <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/30"><strong class="block text-blue-700 dark:text-blue-400">📄 Docs</strong>כתיבה, שכתוב ובניית דפי עבודה בסרגל צד</div>
+              <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30"><strong class="block text-amber-700 dark:text-amber-400">📊 Slides</strong>בניית שקפים ויצירת תמונות מקוריות למצגת</div>
+              <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/30"><strong class="block text-purple-700 dark:text-purple-400">📝 Forms</strong>יצירת בוחן מתיאור + סיכום תשובות פתוחות</div>
+              <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30"><strong class="block text-rose-700 dark:text-rose-400">✉️ Gmail</strong>ניסוח מיילים להורים וסיכום שרשורי צוות</div>
+              <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30"><strong class="block text-indigo-700 dark:text-indigo-400">🎬 Vids</strong>הפיכת מצגת לסרטון הסבר ללמידה הפוכה</div>
+            </div>
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // 10. TEACHER PROMPTS TOOLBOX
+    // =========================================================
+    function renderPromptsView() {
+      const mod = modules[9];
+      const cats = [
+        { id: 'all', label: 'הכל' },
+        { id: 'lesson', label: 'שיעורים' },
+        { id: 'eval', label: 'מבחנים' },
+        { id: 'diff', label: 'התאמות' },
+        { id: 'canvas', label: 'קאנבס' },
+        { id: 'skills', label: 'סקילים' },
+        { id: 'scheduled', label: 'מתוזמנות' },
+        { id: 'parents', label: 'הורים' }
+      ];
+      const filtered = activePromptCat === 'all' ? promptsList : promptsList.filter(p => p.cat === activePromptCat);
+
+      return `
+        ${chapterHeader(mod)}
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/60 text-xs sm:text-sm">
+            <strong class="text-teal-900 dark:text-teal-300 block mb-1">✨ הנוסחה להנחיה מושלמת:</strong>
+            <span class="font-bold">תפקיד</span> (מורה ל...) + <span class="font-bold">משימה</span> (בנה בוחן) + <span class="font-bold">קהל יעד</span> (כיתה ח') + <span class="font-bold">פורמט</span> (טבלה) + <span class="font-bold">דגש</span> (שפה פשוטה).
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${cats.map(c => `
+              <button onclick="setPromptCat('${c.id}')" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${activePromptCat === c.id ? 'bg-blue-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${c.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            ${filtered.map(p => {
+              const realIdx = promptsList.indexOf(p);
+              return `
+                <div class="p-4 rounded-2xl bg-white dark:bg-[#181b23] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[11px] font-bold">${p.tag}</span>
+                      <span class="text-[11px] text-slate-400 font-semibold">${p.tool}</span>
+                    </div>
+                    <div class="font-extrabold text-sm mb-2">${p.title}</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl leading-relaxed">${p.text}</p>
+                  </div>
+                  <button onclick="copyPrompt(${realIdx})" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">📋 העתק פרומפט</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        ${chapterFooter(mod.id)}
+      `;
+    }
+
+    // =========================================================
+    // NAVIGATION & STATE CONTROLLER
+    // =========================================================
+    function goToView(viewId) {
+      currentView = viewId;
+      const stage = document.getElementById('stage');
+      stage.classList.remove('fade-in');
+      void stage.offsetWidth; // trigger reflow for smooth fade
+      stage.innerHTML = getChapterHTML(viewId);
+      stage.classList.add('fade-in');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderSidebar();
+      updateBottomNav();
+      closeDrawer();
+    }
+
+    function setTourDevice(dev) {
+      tourDevice = dev;
+      document.getElementById('stage').innerHTML = renderTour();
+    }
+
+    function selectPin(key) {
+      activePin = key;
+      document.getElementById('stage').innerHTML = renderTour();
+    }
+
+    function setCanvasMode(mode) {
+      canvasMockMode = mode;
+      document.getElementById('stage').innerHTML = renderCanvas();
+    }
+
+    function setPromptCat(cat) {
+      activePromptCat = cat;
+      document.getElementById('stage').innerHTML = renderPromptsView();
+    }
+
+    function toggleDone(id) {
+      if (completed.includes(id)) {
+        completed = completed.filter(x => x !== id);
+      } else {
+        completed.push(id);
+        showToast('כל הכבוד! הפרק סומן כנלמד 🎉');
+      }
+      try { localStorage.setItem('gem_edu_v2_done', JSON.stringify(completed)); } catch(e) {}
+      renderSidebar();
+      document.getElementById('stage').innerHTML = getChapterHTML(currentView);
+    }
+
+    function markAndNext(currId, nextId) {
+      if (!completed.includes(currId)) {
+        completed.push(currId);
+        try { localStorage.setItem('gem_edu_v2_done', JSON.stringify(completed)); } catch(e) {}
+      }
+      goToView(nextId);
+    }
+
+    function renderSidebar() {
+      const pct = Math.round((completed.length / modules.length) * 100);
+      document.getElementById('sidebarProgressText').textContent = pct + '%';
+      document.getElementById('sidebarProgressBar').style.width = pct + '%';
+      document.getElementById('headerProgress').textContent = `${completed.length}/${modules.length}`;
+
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = `
+        <button onclick="goToView('home')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold transition ${currentView === 'home' ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300' : 'hover:bg-slate-100 dark:hover:bg-slate-800/70'}">
+          <span>🏠</span><span>דף הבית (כל הפרקים)</span>
+        </button>
+        <div class="my-2 border-t border-slate-100 dark:border-slate-800"></div>
+        ${modules.map(m => {
+          const active = currentView === m.id;
+          const done = completed.includes(m.id);
+          return `
+            <button onclick="goToView('${m.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-right transition ${active ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium'}">
+              <span class="flex items-center gap-2 truncate"><span>${m.icon}</span><span class="truncate">${m.num}. ${m.title}</span></span>
+              <span class="w-2 h-2 rounded-full shrink-0 ${done ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}"></span>
+            </button>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function updateBottomNav() {
+      document.querySelectorAll('.bnav-btn').forEach(btn => {
+        if (btn.dataset.bnav === currentView) {
+          btn.classList.add('text-blue-600', 'dark:text-blue-400');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+        } else {
+          btn.classList.remove('text-blue-600', 'dark:text-blue-400');
+          btn.classList.add('text-slate-500', 'dark:text-slate-400');
+        }
+      });
+    }
+
+    // =========================================================
+    // INSTANT SEARCH DROPDOWN
+    // =========================================================
+    function setupSearch(inputId, dropId) {
+      const inp = document.getElementById(inputId);
+      const drop = document.getElementById(dropId);
+      inp.addEventListener('input', () => {
+        const q = inp.value.trim().toLowerCase();
+        if (!q) { drop.classList.add('hidden'); return; }
+        const hits = modules.filter(m =>
+          m.title.toLowerCase().includes(q) ||
+          m.short.toLowerCase().includes(q) ||
+          m.keywords.toLowerCase().includes(q)
+        );
+        drop.classList.remove('hidden');
+        if (!hits.length) {
+          drop.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">לא נמצאו פרקים עבור "${inp.value}"</div>`;
+          return;
+        }
+        drop.innerHTML = hits.map(m => `
+          <button onclick="goToView('${m.id}'); document.getElementById('${dropId}').classList.add('hidden'); document.getElementById('${inputId}').value='';" class="w-full text-right px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-3 border-b last:border-0 border-slate-100 dark:border-slate-800">
+            <span class="text-lg">${m.icon}</span>
+            <div>
+              <div class="text-xs font-extrabold">${m.num}. ${m.title}</div>
+              <div class="text-[11px] text-slate-500">${m.short}</div>
+            </div>
+          </button>
+        `).join('');
+      });
+    }
+    setupSearch('searchInputDesktop', 'searchDropdownDesktop');
+    setupSearch('searchInputMobile', 'searchDropdownMobile');
+
+    // =========================================================
+    // COPY, TOAST, DRAWER & THEME
+    // =========================================================
+    function copyPrompt(idx) {
+      const text = promptsList[idx].text;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      showToast('הפרומפט הועתק! הדביקו אותו ב-Gemini 📋');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      setTimeout(() => { t.classList.remove('opacity-100'); t.classList.add('opacity-0'); }, 2300);
+    }
+
+    const drawer = document.getElementById('sidebarDrawer');
+    const overlay = document.getElementById('drawerOverlay');
+    function openDrawer() { drawer.classList.remove('translate-x-full'); overlay.classList.remove('hidden'); }
+    function closeDrawer() { drawer.classList.add('translate-x-full'); overlay.classList.add('hidden'); }
+    document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+
+    document.getElementById('mobileSearchBtn').addEventListener('click', () => {
+      document.getElementById('mobileSearchWrap').classList.toggle('hidden');
+    });
+
+    try { if (localStorage.getItem('gem_edu_theme') === 'dark') document.documentElement.classList.add('dark'); } catch(e) {}
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('gem_edu_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch(e) {}
+    });
+
+    // Boot
+    goToView('home');
+  </script>
+</body>
+</html>
